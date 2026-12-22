@@ -339,4 +339,535 @@ prípustný počet periód.
   \]
 \end{enumerate}
 
+\section*{Úloha C}
+
+Začneme tým, že implementujeme navrhnuté optimalizačné úlohy
+z častí A a B pomocou knižnice CVXPY. Použijeme údaje zo súboru
+\texttt{spacecraft\_landing\_data.py}, v ktorom sú definované
+nasledujúce parametre:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|c|}
+\hline
+Parameter & Označenie & Hodnota \\ \hline
+Dĺžka periódy & $h$ & $1$ \\
+Gravitačné zrýchlenie & $g$ & $0.1$ \\
+Hmotnosť lode & $m$ & $10$ \\
+Maximálna ťahová sila & $F^{\max}$ & $10$ \\
+Počiatočná poloha & $p^{init}$ & $(50,50,100)$ \\
+Počiatočná rýchlosť & $v^{init}$ & $(-10,0,-10)$ \\
+Parameter kužeľovej oblasti & $\alpha$ & $0.5$ \\
+Koeficient spotreby & $\gamma$ & $1$ \\
+Počet periód & $K$ & $35$ \\ \hline
+\end{tabular}
+\caption{Parametre modelu pristávania kozmickej lode
+definované v súbore \texttt{spacecraft\_landing\_data.py}.}
+\label{tab:parametre}
+\end{table}
+
+V časti A sme formulovali optimalizačnú úlohu $(U)$,
+ktorú teraz implementujeme v knižnici CVXPY.
+Poloha a rýchlosť budú reprezentované pomocou matíc
+$P,V\in\mathbb{R}^{3\times(K+1)}$ a ťahové sily pomocou
+matice $F\in\mathbb{R}^{3\times K}$, pričom ich stĺpce
+predstavujú jednotlivé vektory $p_k$, $v_k$ a $f_k$.\\
+
+Takto opísaná úloha je implementovaná vo funkcii
+\texttt{spotreba\_paliva(K, minimalizacia=True)},
+ktorá zostaví optimalizačný model so všetkými
+počiatočnými a koncovými podmienkami, dynamickými
+rovnicami a obmedzeniami maximálneho ťahu
+a kužeľovej oblasti.
+
+Funkcia prijíma dva argumenty: počet periód $K$
+a logický parameter \texttt{minimalizacia}.
+Ak je jeho hodnota \texttt{True}, funkcia zostaví
+úlohu minimalizácie celkovej spotreby paliva
+z časti A. Ak je jeho hodnota \texttt{False},
+zostaví úlohu prípustnosti z časti B s konštantnou
+účelovou funkciou rovnou nule.
+
+V oboch prípadoch funkcia vracia zostavenú
+optimalizačnú úlohu a rozhodovacie premenné
+$p$, $v$ a $f$. Samotné numerické riešenie
+sa vykoná následne pomocou optimalizačného solvera.
+
+\subsection*{Minimalizácia spotreby paliva}
+
+Najprv budeme pracovať s pevne stanoveným počtom
+periód $K=35$. Pomocou funkcie
+\texttt{spotreba\_paliva} zostavíme optimalizačnú
+úlohu z časti A, pričom parameter
+\texttt{minimalizacia} nastavíme na hodnotu
+\texttt{True} (lebo chceme minimálnu celkovú spotrebu paliva).
+
+Zostavenú úlohu následne vyriešime pomocou
+solvera CLARABEL, ktorý podporuje riešenie
+konvexných úloh typu SOCP.
+
+Zo získaného riešenia určíme optimálne polohy,
+rýchlosti a ťahové sily počas jednotlivých periód.
+Minimálnu celkovú spotrebu paliva vypočítame
+dosadením optimálnych ťahových síl do
+diskretizovanej účelovej funkcie
+\[
+J^{*}=\gamma h\sum_{k=1}^{35}\|f_k^{*}\|_2.
+\]
+
+
+Numerickým riešením sme získali minimálnu celkovú
+spotrebu paliva
+\[
+\boxed{J^{*} = 192.9912.}
+\]
+
+Keďže $K=35$ a $h=1$, celkový čas pristátia je
+\[
+T^p=Kh=35.
+\]
+
+Získaný optimálny ťahový profil pozostáva
+z 35 trojrozmerných vektorov:
+
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|c|r|r|r|}
+\hline
+$k$ & $(f_k^*)_1$ & $(f_k^*)_2$ & $(f_k^*)_3$ \\ \hline
+1  &  6.483 & -2.424 & 7.217 \\
+2  &  6.519 & -2.345 & 7.212 \\
+3  &  6.558 & -2.256 & 7.205 \\
+4  &  6.600 & -2.157 & 7.196 \\
+5  &  6.648 & -2.044 & 7.185 \\
+6  &  6.701 & -1.915 & 7.172 \\
+7  &  6.760 & -1.766 & 7.154 \\
+8  &  6.827 & -1.592 & 7.132 \\
+9  &  6.902 & -1.388 & 7.102 \\
+10 &  6.987 & -1.144 & 7.062 \\
+11 &  7.083 & -0.849 & 7.008 \\
+12 &  7.191 & -0.485 & 6.932 \\
+13 &  7.312 & -0.028 & 6.821 \\
+14 &  7.442 &  0.559 & 6.656 \\
+15 &  7.568 &  1.329 & 6.399 \\
+16 &  7.456 &  1.940 & 6.375 \\
+17 &  2.519 &  0.791 & 2.381 \\
+18--32 & \multicolumn{3}{c|}{$\approx 0$} \\
+33 & -3.885 & 5.097 & 6.925 \\
+34 & -4.614 & 5.363 & 7.067 \\
+35 & -5.056 & 5.313 & 6.798 \\ \hline
+\end{tabular}
+\caption{Optimálny ťahový profil pri $K=35$}
+\label{tab:tah35}
+\end{table}
+
+
+Vidíme, že počas prvých 17 periód motor aktívne pôsobí
+- veľkosť ťahu je
+blízka maximálnej povolenej hodnote
+$F^{\max}=10$, pričom jednotlivé zložky
+ťahovej sily sa postupne menia. 
+
+V periódach 18 až 32 sú všetky zložky
+ťahovej sily skoro 0.
+Loď sa teda v tejto fáze pohybuje prakticky
+bez pôsobenia motora.
+
+V posledných troch periódach sa motor opäť
+aktivuje. Ťahová sila má kladnú zvislú
+zložku a zápornú prvú horizontálnu zložku,
+čím sa upravuje pohyb lode pred pristátím.
+
+Profil naznačuje, že z hľadiska
+minimalizácie spotreby paliva je výhodné
+sústrediť používanie motora do určitých
+častí pristávacieho manévra a počas
+ostatných periód ho vypnúť.
+
+
+
+\subsection*{Minimalizácia času pristátia}
+
+V tejto časti budeme hľadať najmenší počet periód
+$K_{\min}$, pre ktorý existuje prípustný pristávací
+manéver. Keďže dĺžka jednej periódy $h=1$ je pevne
+daná, minimalizácia počtu periód je ekvivalentná
+minimalizácii celkového času pristátia.
+
+V úlohe B sme dokázali monotónnosť prípustnosti
+vzhľadom na počet periód $K$. Na určenie
+$K_{\min}$ preto použijeme exponenciálne
+a následne binárne vyhľadávanie.
+
+Pre každé skúmané $K$ zostavíme pomocou funkcie
+\texttt{spotreba\_paliva(K, minimalizacia=False)}
+úlohu prípustnosti
+\[
+\min_{p,v,f} 0
+\]
+so všetkými obmedzeniami úlohy $(U)$.\\
+
+Pre overenie prípustnosti vytvoríme pomocnú funkciu
+\texttt{over\_pripustnost(K)}, ktorá pre daný počet
+periód zostaví príslušnú optimalizačnú úlohu,
+vyrieši ju pomocou solvera CLARABEL a na základe
+výsledku určí, či je úloha prípustná.\\
+
+Následne implementujeme algoritmus z časti B,
+ktorý pozostáva z dvoch fáz.\\
+
+V prvej fáze použijeme exponenciálne vyhľadávanie.
+Zvolíme maximálny skúmaný počet periód $K_{\max}=100$
+a počiatočné hranice $K_L=0$ a $K_R=1$.
+Postupným zdvojnásobovaním hornej hranice sme
+získali výsledok
+\[
+K_L=16,\qquad K_R=32.
+\]
+
+Keďže pre $K=16$ je úloha neprípustná a pre
+$K=32$ prípustná, platí
+\[
+16<K_{\min}\le32.
+\]
+
+V druhej fáze použijeme binárne vyhľadávanie.
+Postupne sme overili prípustnosť pre hodnoty
+$K=24,28,26,25$. Pre $K=24$ bola úloha
+neprípustná, zatiaľ čo pre $K=25,26,28$
+bola prípustná.
+
+Po ukončení binárneho vyhľadávania sme
+získali hranice
+\[
+K_L=24,\qquad K_R=25.
+\]
+
+Keďže $K_R-K_L=1$, dostávame najmenší
+prípustný počet periód a minimálny čas
+pristátia
+\[
+\boxed{K_{\min}=25,\qquad
+T_{\min}^p=K_{\min}h=25.}
+\]
+
+Pre vypočítanú hodnotu $K_{\min}=25$ sme
+následne opäť vyriešili úlohu prípustnosti
+a získali príslušný ťahový profil. \\
+
+
+Z tabuľky vidíme, že na rozdiel
+od manévra s $K=35$ sa pri najkratšom prípustnom
+čase ťahová sila počas jednotlivých periód
+výrazne mení a motor zostáva aktívny počas
+celého pristávania.\\
+
+V prvých periódach má ťahová sila kladnú
+prvú a tretiu zložku, zatiaľ čo druhá zložka
+je záporná. V ďalších periódach sa smer ťahu
+postupne mení a v závere manévra nadobúda
+prvá zložka záporné hodnoty.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|c|r|r|r|}
+\hline
+$k$ & $(f_k)_1$ & $(f_k)_2$ & $(f_k)_3$ \\ \hline
+1  &  6.537 & -2.739 &  7.051 \\
+2  &  6.562 & -2.732 &  7.030 \\
+3  &  6.592 & -2.722 &  7.005 \\
+4  &  6.627 & -2.710 &  6.977 \\
+5  &  6.667 & -2.696 &  6.944 \\
+6  &  6.714 & -2.679 &  6.904 \\
+7  &  6.771 & -2.659 &  6.856 \\
+8  &  6.839 & -2.635 &  6.796 \\
+9  &  6.924 & -2.604 &  6.721 \\
+10 &  7.031 & -2.564 &  6.624 \\
+11 &  7.172 & -2.509 &  6.491 \\
+12 &  7.366 & -2.432 &  6.298 \\
+13 &  7.647 & -2.312 &  5.997 \\
+14 &  8.077 & -2.101 &  5.485 \\
+15 &  8.786 & -1.681 &  4.429 \\
+16 &  9.824 & -0.642 &  1.545 \\
+17 &  9.626 &  1.295 & -2.234 \\
+18 &  9.228 &  3.198 & -1.757 \\
+19 &  6.444 &  7.470 &  0.179 \\
+20 & -3.256 &  8.454 &  3.950 \\
+21 & -6.841 &  5.468 &  4.679 \\
+22 & -7.693 &  4.040 &  4.854 \\
+23 & -7.949 &  3.283 &  5.036 \\
+24 & -7.966 &  2.798 &  5.307 \\
+25 & -7.727 &  2.413 &  5.832 \\ \hline
+\end{tabular}
+\caption{Prípustný ťahový profil pri minimálnom
+čase pristátia $K_{\min}=25$}
+\label{tab:tah25}
+\end{table}
+
+
+\subsection*{Minimalizácia spotreby paliva pri najkratšom čase pristátia}
+
+Z predchádzajúcich častí sme vypočítali minimálnu
+spotrebu paliva $J^*=192.9912$ pri počte periód
+$K=35$ a najmenší počet periód potrebný na
+pristátie kozmickej lode $K_{\min}=25$.
+Teraz chceme vypočítať minimálnu spotrebu paliva
+$J_{\min}$ pri najkratšom prípustnom čase
+pristátia, ktorú dostaneme zo vzťahu
+\[
+J_{\min}=\gamma h\sum_{k=1}^{25}\|f_k^*\|_2.
+\]
+
+Postup je rovnaký ako v predchádzajúcich
+podsekciách, iba namiesto minimalizácie
+konštantnej účelovej funkcie rovnej nule
+minimalizujeme spotrebu paliva.
+Použijeme teda funkciu
+\texttt{spotreba\_paliva(K=25, minimalizacia=True)}.
+
+Numerickým riešením sme získali minimálnu
+spotrebu paliva pri najkratšom prípustnom
+čase pristátia:
+\[
+\boxed{J_{\min}=245.6300}
+\]
+
+Nasledujúca tabuľka porovnáva výsledky
+minimalizácie spotreby paliva pri pôvodnom
+a najkratšom prípustnom čase pristátia:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|c|}
+\hline
+Parameter & Pôvodný čas & Minimálny čas \\ \hline
+Počet periód $K$ & $35$ & $25$ \\
+Čas pristátia $T^p$ & $35$ & $25$ \\
+Minimálna spotreba paliva & $192.9912$ & $245.6300$ \\ \hline
+\end{tabular}
+\caption{Porovnanie minimálnej spotreby paliva
+pri pôvodnom a najkratšom prípustnom čase pristátia}
+\label{tab:porovnanie_spotreby}
+\end{table}
+
+Vidíme, že skrátením času pristátia z 35 na 25 časových
+jednotiek sa minimálna spotreba paliva zvýšila
+z $192.9912$ na $245.63$.
+
+Rozdiel v spotrebe paliva je približne
+\[
+\Delta J=245.63-192.9912=52.6388,
+\]
+
+z toho teda vyplýva, že pri najkratšom
+prípustnom čase pristátia je potrebná vyššia
+spotreba paliva. Predĺženie času pristátia
+v našom prípade umožňuje dosiahnuť úspornejší
+pristávací manéver.
+
+
+\section*{Úloha D}
+
+V tejto úlohe budeme graficky porovnávať dve optimálne
+riešenia z časti C, ktoré sú uvedené
+v tabuľke~\ref{tab:porovnanie_spotreby}.
+Pre zjednodušenie budeme používať indexy $_p$
+pre pôvodné hodnoty (prvá časť úlohy C)
+a indexy $_m$ pre hodnoty pri minimálnom
+čase pristátia (druhá a tretia časť úlohy C).
+Postupne znázorníme a porovnáme nasledujúce veličiny:
+
+\begin{enumerate}
+
+\item \textbf{Priestorová trajektória a kužeľová oblasť}
+
+Chceme vykresliť trajektóriu kozmickej lode
+v trojrozmernom priestore spolu s hranicou
+prípustnej kužeľovej oblasti. To môžeme
+urobiť pomocou funkcie
+\texttt{plot\_trajectory(p, f)}
+zo súboru \texttt{spacecraft\_landing\_data.py}.
+Vykreslíme obrázky použitím hodnôt
+$K_p$, $p_p$, $f_p$ (Obr.~\ref{fig:trajektoria1})
+a $K_m$, $p_m$, $f_m$ (Obr.~\ref{fig:trajektoria2}).
+
+Z grafov vidíme, že oba pohyby začínajú
+v rovnakej počiatočnej polohe a končia
+v počiatku súradnicového systému.
+
+Pri $K_p=35$ sa loď približuje k cieľu
+po trajektórii, ktorá sa v závere
+prudšie stáča smerom nadol.
+Pri $K_m=25$ je záverečná časť
+trajektórie mierne viac zakrivená, keďže
+loď musí pristáť za kratší čas.
+
+Na oboch grafoch tiež vidíme, že
+trajektórie zostávajú nad znázornenou
+hranicou kužeľovej oblasti a končia
+v jej vrchole.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\linewidth]{images/trajektoria.png}
+    \caption{Priestorová trajektória a kužeľová oblasť
+    pre $K_p=35$}
+    \label{fig:trajektoria1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\linewidth]{images/trajektoria2.png}
+    \caption{Priestorová trajektória a kužeľová oblasť
+    pre $K_m=25$}
+    \label{fig:trajektoria2}
+\end{figure}
+
+\newpage
+
+
+\item \textbf{Veľkosť ťahovej sily v závislosti od času}
+
+Pre oba pristávacie manévre vypočítame veľkosť
+ťahovej sily $\|f_k\|_2$ v jednotlivých periódach. Následne vykreslíme
+dva grafy:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{images/tah1.png}
+    \caption{Veľkosť ťahovej sily v závislosti od
+    času pre $K_p=35$}
+    \label{fig:velkost_tahu_p}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{images/tah2.png}
+    \caption{Veľkosť ťahovej sily v závislosti od
+    času pre $K_m=25$}
+    \label{fig:velkost_tahu_m}
+\end{figure}
+
+Z obrázkov vidíme výrazný
+rozdiel medzi oboma pristávacími manévrami.
+
+Pri $K_p=35$ (Obr. \ref{fig:velkost_tahu_p}) motor počas prvých 16 periód
+pracuje s ťahom približne rovným maximálnej
+povolenej hodnote $F^{\max}=10$.
+V 17. perióde ťah výrazne klesá a počas
+periód 18 až 32 je nulový (motor nepracuje).
+V posledných troch periódach sa motor
+opäť aktivuje a veľkosť ťahu sa približuje
+k maximálnej hodnote.
+
+Pri $K_m=25$ (Obr. \ref{fig:velkost_tahu_m} motor pracuje počas takmer
+celého pristávania s maximálnou povolenou
+ťahovou silou. Pokles nastáva
+iba v 19. a 20. perióde, po ktorých
+sa ťah opäť zvyšuje na maximálnu hodnotu.
+
+Z porovnania vyplýva, že pri kratšom čase
+pristátia musí motor pracovať intenzívnejšie, takmer nepretržite.
+Pri dlhšom manévri môže byť motor počas viacerých periód vypnutý,
+čo prispieva k nižšej celkovej spotrebe paliva (zodpovedá výpočtom z časti C, kde $J_p$ bolo menšie než $J_m$).
+
+
+\item \textbf{Jednotlivé zložky ťahovej sily}
+
+Ďalej znázorníme jednotlivé zložky ťahovej sily
+$f_{k,1}$, $f_{k,2}$ a $f_{k,3}$ v závislosti od času.
+Pre každú zložku vykreslíme oba pohyby
+do spoločného schodovitého grafu, aby sme mohli
+porovnať zmeny smeru a veľkosti ťahu v jednotlivých
+smeroch.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{images/zlozky_tahu.png}
+    \caption{Porovnanie jednotlivých zložiek ťahovej sily
+    pri $K_p=35$ a $K_m=25$}
+    \label{fig:zlozky_tahu}
+\end{figure}
+
+Z obrázku~\ref{fig:zlozky_tahu} vidíme, že počas
+prvých približne 15 periód majú oba manévre
+podobný priebeh zložiek.
+Následne sa však začínajú výraznejšie odlišovať.
+
+Pri $K_p=35$ $f_1$ postupne rastie,
+$f_2$ prechádza zo záporných do kladných hodnôt
+a $f_3$ zostáva kladná, ale mierne klesá.
+V periódach 18 až 32 sú všetky tri zložky nulové. V posledných troch periódach
+sa motor opäť aktivuje, pričom $f_1$
+je záporná a zvyšné dve sú kladné.
+
+Pri $K_m=25$ sa jednotlivé zložky menia
+výraznejšie. $f_1$ dosahuje približne
+v 16. perióde hodnotu 10 a následne klesá
+až do záporných hodnôt. $f_2$
+postupne rastie a približne v 20. perióde
+dosahuje svoje maximum. $f_3$
+najskôr klesá, v 17. a 18. perióde je
+záporná a následne opäť rastie.
+
+
+\item \textbf{Výška kozmickej lode a veľkosť jej rýchlosti}
+
+Nakoniec znázorníme výšku kozmickej lode
+$(p_k)_3$ a veľkosť jej rýchlosti $\|v_k\|_2$
+v závislosti od času. Pre oba manévre vykreslíme tieto veličiny
+do spoločných grafov, aby sme mohli porovnať
+priebeh klesania a zmeny rýchlosti počas
+pristávania.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{images/vyska_rychlost.png}
+    \caption{Porovnanie výšky kozmickej lode
+    a veľkosti jej rýchlosti pri $K_p=35$
+    a $K_m=25$}
+    \label{fig:vyska_rychlost}
+\end{figure}
+
+Z prvého grafu na obrázku~\ref{fig:vyska_rychlost} vidíme,
+že oba pohyby začínajú vo výške 100
+a počas pristávania výška postupne klesá.
+Približne do 12. periódy majú obe krivky
+takmer rovnaký priebeh.
+
+Pri $K_p=35$ sa pokles výšky približne
+od 15. periódy spomaľuje a loď ďalej
+postupne klesá až do času $35$.
+Pri $K_m=25$ výška klesá rýchlejšie
+a loď dosahuje nulovú výšku už v čase
+$25$.
+
+Z grafu veľkosti rýchlosti vidíme, že
+oba manévre začínajú s rovnakou rýchlosťou.
+Počas prvých periód rýchlosť v oboch
+prípadoch postupne klesá.
+
+Pri $K_p=35$ sa veľkosť rýchlosti približne
+do 15. periódy zníži na hodnotu 2.
+Následne mierne rastie a až tesne ku koncu klesá na nulu.
+
+Pri $K_m=25$ rýchlosť najskôr klesá,
+ale približne medzi 16. a 19. periódou
+opäť narastá. Potom výraznejšie klesá
+a v čase $25$ dosahuje nulu.
+
+
+Kratší manéver vyžaduje výraznejšie zmeny
+rýchlosti a rýchlejší pokles výšky,
+čo zodpovedá vyššej spotrebe paliva
+vypočítanej v časti C.
+
+
+
+\end{enumerate}
+
+
 \end{document}
