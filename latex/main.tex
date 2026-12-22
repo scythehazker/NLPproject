@@ -19,6 +19,7 @@
 ]{geometry}
 
 \usepackage{amsmath,amssymb}
+\usepackage{subcaption}
 
 \title{Report skupiny
   \emoji{folded-hands}
@@ -374,7 +375,9 @@ matice $F\in\mathbb{R}^{3\times K}$, pričom ich stĺpce
 predstavujú jednotlivé vektory $p_k$, $v_k$ a $f_k$.\\
 
 Takto opísaná úloha je implementovaná vo funkcii
+\[
 \texttt{spotreba\_paliva(K, minimalizacia=True)},
+\]
 ktorá zostaví optimalizačný model so všetkými
 počiatočnými a koncovými podmienkami, dynamickými
 rovnicami a obmedzeniami maximálneho ťahu
@@ -398,8 +401,8 @@ sa vykoná následne pomocou optimalizačného solvera.
 Najprv budeme pracovať s pevne stanoveným počtom
 periód $K=35$. Pomocou funkcie
 \texttt{spotreba\_paliva} zostavíme optimalizačnú
-úlohu z časti A, pričom parameter
-\texttt{minimalizacia} nastavíme na hodnotu
+úlohu z časti A, pričom nastavíme parameter
+\texttt{minimalizacia} na hodnotu
 \texttt{True} (lebo chceme minimálnu celkovú spotrebu paliva).
 
 Zostavenú úlohu následne vyriešime pomocou
@@ -502,7 +505,9 @@ $K_{\min}$ preto použijeme exponenciálne
 a následne binárne vyhľadávanie.
 
 Pre každé skúmané $K$ zostavíme pomocou funkcie
+\[
 \texttt{spotreba\_paliva(K, minimalizacia=False)}
+\]
 úlohu prípustnosti
 \[
 \min_{p,v,f} 0
@@ -678,11 +683,9 @@ Pre zjednodušenie budeme používať indexy $_p$
 pre pôvodné hodnoty (prvá časť úlohy C)
 a indexy $_m$ pre hodnoty pri minimálnom
 čase pristátia (druhá a tretia časť úlohy C).
-Postupne znázorníme a porovnáme nasledujúce veličiny:
+Postupne znázorníme a porovnáme nasledujúce veličiny.
 
-\begin{enumerate}
-
-\item \textbf{Priestorová trajektória a kužeľová oblasť}
+\subsection*{Priestorová trajektória a kužeľová oblasť}
 
 Chceme vykresliť trajektóriu kozmickej lode
 v trojrozmernom priestore spolu s hranicou
@@ -729,7 +732,7 @@ v jej vrchole.
 \newpage
 
 
-\item \textbf{Veľkosť ťahovej sily v závislosti od času}
+\subsection*{Veľkosť ťahovej sily v závislosti od času}
 
 Pre oba pristávacie manévre vypočítame veľkosť
 ťahovej sily $\|f_k\|_2$ v jednotlivých periódach. Následne vykreslíme
@@ -775,7 +778,7 @@ Pri dlhšom manévri môže byť motor počas viacerých periód vypnutý,
 čo prispieva k nižšej celkovej spotrebe paliva (zodpovedá výpočtom z časti C, kde $J_p$ bolo menšie než $J_m$).
 
 
-\item \textbf{Jednotlivé zložky ťahovej sily}
+\subsection*{Jednotlivé zložky ťahovej sily}
 
 Ďalej znázorníme jednotlivé zložky ťahovej sily
 $f_{k,1}$, $f_{k,2}$ a $f_{k,3}$ v závislosti od času.
@@ -814,7 +817,7 @@ najskôr klesá, v 17. a 18. perióde je
 záporná a následne opäť rastie.
 
 
-\item \textbf{Výška kozmickej lode a veľkosť jej rýchlosti}
+\subsection*{Výška kozmickej lode a veľkosť jej rýchlosti}
 
 Nakoniec znázorníme výšku kozmickej lode
 $(p_k)_3$ a veľkosť jej rýchlosti $\|v_k\|_2$
@@ -866,8 +869,134 @@ rýchlosti a rýchlejší pokles výšky,
 vypočítanej v časti C.
 
 
+\section*{Úloha E}
 
-\end{enumerate}
+V tejto úlohe preskúmame, ako maximálna veľkosť ťahu motora
+ovplyvňuje možnosť pristátia, spotrebu paliva a minimálny čas
+pristátia. Konkrétne skúmame hodnoty
+\[
+F^\text{max} \in \{5,\ 7.5,\ 10,\ 12.5,\ 15\}.
+\]
+
+Výsledky experimentu sú znázornené v nasledujúcej tabuľke:
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|c|}
+\hline
+$F^\text{max}$ & $J^*(K=35)$ & $K_\text{min}$ & $J^*(K=K_\text{min})$ \\ \hline
+5    & --- & --- & --- \\
+7.5  & --- & --- & --- \\
+10   & 192.9912 & 25 & 245.6300 \\
+12.5 & 182.7982 & 17 & 203.6558 \\
+15   & 180.2878 & 15 & 208.7659 \\ \hline
+\end{tabular}
+\end{table}
+Pre $F^\text{max} = 5$ a $F^\text{max} = 7.5$ sa v skúmanom
+rozsahu hodnôt $K$ nepodarilo nájsť prípustné riešenie.
+Skúmali sme hodnoty $K \leq 10000$, pretože pri väčších
+hodnotách sa solver správal nestabilne a vyvolával výnimky.
+
+Získané výsledky naznačujú, že podmienka $mg \leq F^{\max}$,
+odvodená pri riešení úlohy B, je síce nutná, ale sama
+osebe nemusí byť postačujúca na existenciu prípustného
+pristávacieho manévra, keďže pre vstupné údaje platí $mg = 1$.
+
+Grafické znázornenie závislosti minimálneho času pristátia
+a spotreby paliva od maximálneho ťahu motora je na obrázku
+\ref{fig:zavislost_od_F_max}.
+Podľa očakávania sa so zvyšujúcim sa maximálnym ťahom motora
+skracuje minimálny čas pristátia, pretože kozmická loď môže
+rýchlejšie meniť svoju rýchlosť a smer pohybu.
+Väčší ťah motora zároveň umožňuje intenzívnejšie
+\uv{brzdenie} pred pristátím.
+
+Takisto si môžeme všimnúť, že zvýšenie maximálneho ťahu
+motora pri rovnakom počte periód $K=35$ vedie k zníženiu
+spotreby paliva. Tento výsledok vyplýva z toho, že zvýšením
+maximálneho ťahu motora sa oslabuje obmedzenie
+\[
+\|f_k\|_2 \leq F^\text{max},
+\]
+a teda sa rozširuje množina prípustných riešení.
+Optimálna hodnota účelovej funkcie preto nemôže narásť.
+
+Ak však pre každú hodnotu maximálneho ťahu nastavíme
+minimálny možný počet periód na pristátie
+$K=K_\text{min}$, spotreba paliva už nie je monotónnou
+funkciou maximálneho ťahu motora. Spomedzi skúmaných
+hodnôt dosahuje najnižšiu hodnotu pre $F^\text{max}=12.5$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{images/zavislost_od_F_max.png}
+    \caption{Závislosť minimálneho času pristátia a spotreby paliva od maximálneho ťahu motora}
+    \label{fig:zavislost_od_F_max}
+\end{figure}
+
+Pre lepšie pochopenie tohto správania sa pozrime na priebeh
+veľkosti ťahovej sily v závislosti od času, znázornený na
+obrázku \ref{fig:porovnanie_tahu}.
+
+Pri pevnom počte periód $K=35$ môžeme pre všetky tri
+skúmané prípustné prípady pozorovať podobné správanie.
+Motor na začiatku pracuje s maximálnym ťahom,
+potom nasleduje fáza voľného letu s nulovým ťahom
+a nakoniec sa motor opäť zapne, aby zabezpečil
+pristátie s nulovou koncovou rýchlosťou.
+So zvyšujúcim sa maximálnym ťahom motora sa predlžuje
+fáza voľného letu a skracuje sa celkový čas činnosti
+motora, pričom celková spotreba paliva klesá.
+
+Pri minimálnom počte periód $K=K_\text{min}$ však motor
+pracuje takmer počas celého letu s maximálnym ťahom,
+s výnimkou krátkodobého poklesu ťahu v strednej časti
+letu. Keďže spotreba paliva je priamo úmerná ploche pod grafom
+veľkosti ťahovej sily, kratší čas pristátia nemusí
+nevyhnutne znamenať nižšiu spotrebu paliva.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{images/porovnanie_tahu.png}
+    \caption{Porovnanie priebehu ťahovej sily motora pre nájdené optimálne
+    trajektórie}
+    \label{fig:porovnanie_tahu}
+\end{figure}
+
+Takisto sa môžeme pozrieť na nájdené optimálne pristávacie
+manévre, ktoré sú znázornené na obrázkoch \ref{fig:trajk35}
+a \ref{fig:trajkmin}.
+
+Môžeme si všimnúť, že pri väčšej maximálnej ťahovej sile
+motora je trajektória pristávacieho manévra viac
+\uv{napriamená} a zmeny smeru pohybu kozmickej lode
+sú menej výrazné. Dá sa to vysvetliť tým, že väčší
+maximálny ťah motora umožňuje efektívnejšie meniť
+vektor rýchlosti kozmickej lode a kompenzovať účinky
+gravitačnej sily.
+
+Pri $K=K_\text{min}$ sú trajektórie plynulejšie
+a zo znázornených vektorov ťahovej sily môžeme vidieť,
+že motor pracuje počas celého pristávacieho manévra.
+Toto pozorovanie je v súlade s predchádzajúcimi grafmi
+veľkosti ťahovej sily v závislosti od času.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.48\textwidth]{images/trajektoria_p_12_5.png}
+    \includegraphics[width=0.48\textwidth]{images/trajektoria_p_15.png}
+    \caption{Porovnanie priestorových trajektórií pri $F = 12.5$ a $F = 15$
+    pre $K=35$}
+    \label{fig:trajk35}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.48\textwidth]{images/trajektoria_m_12_5.png}
+    \includegraphics[width=0.48\textwidth]{images/trajektoria_m_15.png}
+    \caption{Porovnanie priestorových trajektórií pri $F = 12.5$ a $F = 15$
+    pre $K=K_\text{min}$}
+    \label{fig:trajkmin}
+\end{figure}
 
 
 \end{document}
